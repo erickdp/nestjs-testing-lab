@@ -101,4 +101,35 @@ describe('UserController (e2e)', () => {
     const { body } = await request(server).delete(path).expect(404);
     expect(body.message).toBe(`User ${user.id} not found`);
   });
+
+  it('trims the name and drops unknown fields on POST and PUT', async () => {
+    const server = app.getHttpServer();
+    const body = { ...input, name: ' Ada ', admin: true };
+    const { body: user } = await request(server)
+      .post('/users')
+      .send(body)
+      .expect(201);
+    expect(user).toEqual({ ...input, id: expect.any(String) });
+    const { body: updated } = await request(server)
+      .put(`/users/${user.id}`)
+      .send(body)
+      .expect(200);
+    expect(updated).toEqual(user);
+  });
+
+  it.each([
+    [{ ...input, name: 123 }],
+    [{ ...input, name: null }],
+    [{ ...input, name: ['Ada'] }],
+    [{ ...input, email: 123 }],
+    [[]],
+    [[input]],
+  ])('rejects wrongly typed input on POST and PUT: %j', async (body) => {
+    const server = app.getHttpServer();
+    const { body: user } = await request(server).post('/users').send(input);
+    await request(server).post('/users').send(body).expect(400);
+    await request(server).put(`/users/${user.id}`).send(body).expect(400);
+    const { body: users } = await request(server).get('/users').expect(200);
+    expect(users).toEqual([user]);
+  });
 });

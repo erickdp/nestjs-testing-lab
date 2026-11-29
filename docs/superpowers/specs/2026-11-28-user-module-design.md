@@ -38,7 +38,9 @@ Authentication, passwords, email uniqueness, pagination, and a real database.
 
 - NestJS 12, ESM imports ending in `.js`, and Vitest.
 - Users are lost when the app restarts.
-- Validation uses Nest's `StandardSchemaValidationPipe` with Zod, which must be added as a dependency (proposed).
+- Validation uses `class-validator` DTOs with Nest's `ValidationPipe`. This replaced Zod at the user's request.
+- DTOs stay in the HTTP layer; the service and repository use `User`.
+- Swagger UI is at `/api` and its JSON at `/api-json`. The `@nestjs/swagger` plugin only runs during `nest build` or `nest start`, not when running `src/main.ts` directly.
 
 ## Approaches
 
