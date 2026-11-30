@@ -29,7 +29,19 @@
 
 ```bash
 $ bun install
+
+# create your local settings, then set POSTGRES_PASSWORD in .env
+$ cp -n .env.example .env
+
+# start PostgreSQL and wait until it is ready
+$ docker compose up -d --wait
 ```
+
+Users are stored in PostgreSQL. Pending migrations in `src/database/migrations` run when the app starts. When you add one, also add it to `src/database/database.options.ts`.
+
+`docker compose down` keeps the data. `docker compose down -v` **deletes it permanently**.
+
+The e2e tests need PostgreSQL running. They use a separate `testing_lab_test` database and clear only that one.
 
 ## Compile and run the project
 

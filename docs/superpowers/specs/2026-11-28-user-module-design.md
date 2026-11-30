@@ -11,8 +11,8 @@ The learning goal has not been stated. Items marked "proposed" are assumptions.
 
 - `UserController` depends on `UserService`.
 - `UserService` depends only on the abstract `UserRepository` and the `User` type, never on a storage implementation.
-- `InMemoryUserRepository` extends `UserRepository`.
-- `UserModule` binds them with `{ provide: UserRepository, useClass: InMemoryUserRepository }`; `AppModule` imports `UserModule`.
+- `TypeOrmUserRepository` extends `UserRepository`.
+- `UserModule` binds them with `{ provide: UserRepository, useClass: TypeOrmUserRepository }`; `AppModule` imports `UserModule`.
 
 ## Behavior (proposed)
 
@@ -32,12 +32,12 @@ The learning goal has not been stated. Items marked "proposed" are assumptions.
 
 ## Non-goals (proposed)
 
-Authentication, passwords, email uniqueness, pagination, and a real database.
+Authentication, passwords, email uniqueness, and pagination.
 
 ## Constraints
 
 - NestJS 12, ESM imports ending in `.js`, and Vitest.
-- Users are lost when the app restarts.
+- Users are stored in PostgreSQL through TypeORM, replacing in-memory storage at the user's request. Migrations create the schema, and `synchronize` stays off.
 - Validation uses `class-validator` DTOs with Nest's `ValidationPipe`. This replaced Zod at the user's request.
 - DTOs stay in the HTTP layer; the service and repository use `User`.
 - Swagger UI is at `/api` and its JSON at `/api-json`. The `@nestjs/swagger` plugin only runs during `nest build` or `nest start`, not when running `src/main.ts` directly.
@@ -53,7 +53,7 @@ In `src/user/`:
 
 - `user.ts`
 - `user.repository.ts`
-- `in-memory-user.repository.ts`
+- `typeorm-user.repository.ts`
 - `user.service.ts`
 - `user.controller.ts`
 - `user.module.ts`
