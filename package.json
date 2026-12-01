@@ -10,6 +10,7 @@
     "build": "nest build",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "seed": "bun src/database/seed.ts",
     "start": "nest start --exec bun",
     "start:dev": "nest start --watch --exec bun",
     "start:debug": "nest start --debug --watch --exec bun",

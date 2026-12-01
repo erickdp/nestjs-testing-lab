@@ -1,6 +1,5 @@
 import type { DataSourceOptions } from 'typeorm';
 import { UserEntity } from '../user/user.entity.js';
-import { CreateUsers1795824000000 } from './migrations/1795824000000-create-users.js';
 
 export const databaseOptions = {
   type: 'postgres',
@@ -10,8 +9,6 @@ export const databaseOptions = {
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB,
   entities: [UserEntity],
-  migrations: [CreateUsers1795824000000],
-  // shortcut: one instance migrates at startup, use a deploy step when running several
-  migrationsRun: true,
-  synchronize: false,
+  // shortcut: synchronize can drop columns and their data, return to migrations before storing data worth keeping
+  synchronize: true,
 } satisfies DataSourceOptions;

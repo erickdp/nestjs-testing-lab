@@ -16,4 +16,16 @@ export class UserResponseDto {
    * @example 'ada@example.com'
    */
   email: string;
+
+  /**
+   * Password in plain text
+   * @example 'pikachu123'
+   */
+  password: string;
+
+  /**
+   * PokéAPI Pokémon IDs
+   * @example [25, 1]
+   */
+  pokemons: number[];
 }

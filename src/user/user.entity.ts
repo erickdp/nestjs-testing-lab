@@ -11,6 +11,12 @@ export class UserEntity {
   @Column('text')
   email: string;
 
+  @Column('text')
+  password: string;
+
+  @Column('integer', { array: true })
+  pokemons: number[];
+
   @Column('timestamptz', {
     name: 'created_at',
     default: () => 'now()',

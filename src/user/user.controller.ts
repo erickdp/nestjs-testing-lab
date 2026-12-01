@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { UserInputDto } from './dto/user-input.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
+import { UserWithPokemonNamesDto } from './dto/user-with-pokemon-names.dto.js';
 import { UserService } from './user.service.js';
 
 const validateInput = new ValidationPipe({ transform: true, whitelist: true });
@@ -28,18 +29,22 @@ export class UserController {
     return this.userService.create(input);
   }
 
-  /** List all users */
+  /**
+   * List all users
+   * @throws {502} PokéAPI request failed.
+   */
   @Get()
-  findAll(): Promise<UserResponseDto[]> {
+  findAll(): Promise<UserWithPokemonNamesDto[]> {
     return this.userService.findAll();
   }
 
   /**
    * Find a user by id
    * @throws {404} User not found.
+   * @throws {502} PokéAPI request failed.
    */
   @Get(':id')
-  findById(@Param('id') id: string): Promise<UserResponseDto> {
+  findById(@Param('id') id: string): Promise<UserWithPokemonNamesDto> {
     return this.userService.findById(id);
   }
 

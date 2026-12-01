@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { User } from './user.js';
+import type { User, UserWithPokemonNames } from './user.js';
 import { UserRepository } from './user.repository.js';
 
 @Injectable()
@@ -11,11 +11,11 @@ export class UserService {
     return this.users.save({ ...input, id: randomUUID() });
   }
 
-  findAll(): Promise<User[]> {
+  findAll(): Promise<UserWithPokemonNames[]> {
     return this.users.findAll();
   }
 
-  async findById(id: string): Promise<User> {
+  async findById(id: string): Promise<UserWithPokemonNames> {
     const user = await this.users.findById(id);
     if (!user) throw new NotFoundException(`User ${id} not found`);
     return user;

@@ -37,9 +37,13 @@ $ cp -n .env.example .env
 $ docker compose up -d --wait
 ```
 
-Users are stored in PostgreSQL. Pending migrations in `src/database/migrations` run when the app starts. When you add one, also add it to `src/database/database.options.ts`.
+Users are stored in PostgreSQL. TypeORM's `synchronize` updates the tables when the app starts. It **can drop columns and their data**, so return to migrations before storing data worth keeping.
+
+`bun run seed` **deletes all users** in the configured database, then creates 5 sample users. Passwords are stored and returned in plain text on purpose, so use made-up ones and keep this version local.
 
 `docker compose down` keeps the data. `docker compose down -v` **deletes it permanently**.
+
+`GET /users` and `GET /users/:id` call PokéAPI to get Pokémon names. Set `POKEAPI_URL` to use another server. The e2e tests use a local fake instead.
 
 The e2e tests need PostgreSQL running. They use a separate `testing_lab_test` database and clear only that one.
 
