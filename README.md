@@ -43,7 +43,7 @@ Users are stored in PostgreSQL. TypeORM's `synchronize` updates the tables when 
 
 `docker compose down` keeps the data. `docker compose down -v` **deletes it permanently**.
 
-`GET /users` and `GET /users/:id` call PokéAPI to get Pokémon names. Set `POKEAPI_URL` to use another server. The e2e tests use a local fake instead.
+`GET /users` and `GET /users/:id` call PokéAPI to get Pokémon names. `POKEAPI_URL` sets its base URL and is required: the app does not start without it. If your `.env` does not have it, copy it from `.env.example`. The e2e tests use a local fake instead.
 
 The e2e tests need PostgreSQL running. They use a separate `testing_lab_test` database and clear only that one.
 

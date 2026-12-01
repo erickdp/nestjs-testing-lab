@@ -44,7 +44,7 @@ Neither approach detects changes to the real PokéAPI.
 - One concrete `PokemonClient` class in `src/user/pokemon.client.ts` holds all PokéAPI logic and uses the built-in `fetch`. It is a provider in `UserModule`.
 - `TypeOrmUserRepository` uses the client in `findAll` and `findById`, which return users with Pokémon names. `save` and `update` still take and return IDs without calling it. `UserService` does not know about the client.
 - Tradeoff: repository reads now depend on both Postgres and PokéAPI, so either can make them fail.
-- `POKEAPI_URL` sets the base URL and defaults to `https://pokeapi.co/api/v2`. Add it to `.env.example`. The client requests `/pokemon/{id}` and uses only the `name` field of the response.
+- `POKEAPI_URL` sets the base URL and is required; the app fails at startup without it. Add it to `.env.example`. The client requests `/pokemon/{id}` and uses only the `name` field of the response.
 - Each request has a 3-second timeout that also covers reading the body.
 - Fetch each distinct ID once per incoming request, in parallel. There is no cache between requests. Mark the unbounded parallel requests and unpaginated user list with a `shortcut:` comment.
 - A non-2xx response (including 404), network error, timeout, invalid JSON, or response without a non-empty string `name` becomes a `502`. One unknown ID therefore makes `GET /users` fail for everyone.

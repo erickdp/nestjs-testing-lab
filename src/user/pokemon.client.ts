@@ -2,9 +2,13 @@ import { BadGatewayException, Injectable } from '@nestjs/common';
 
 @Injectable()
 export class PokemonClient {
-  private readonly baseUrl = (
-    process.env.POKEAPI_URL ?? 'https://pokeapi.co/api/v2'
-  ).replace(/\/+$/, '');
+  private readonly baseUrl: string;
+
+  constructor() {
+    const url = process.env.POKEAPI_URL;
+    if (!url) throw new Error('POKEAPI_URL is required');
+    this.baseUrl = url.replace(/\/+$/, '');
+  }
 
   async findName(id: number): Promise<string> {
     try {
