@@ -9,7 +9,8 @@ export default async function setup() {
     port: Number(process.env.POSTGRES_PORT ?? 5432),
     username: process.env.POSTGRES_USER,
     password: process.env.POSTGRES_PASSWORD,
-    database: process.env.POSTGRES_DB,
+    // The test database may not exist yet, so connect to the default one.
+    database: 'postgres',
   });
   await admin.initialize();
   try {

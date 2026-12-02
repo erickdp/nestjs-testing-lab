@@ -33,6 +33,10 @@ $ bun install
 # create your local settings, then set POSTGRES_PASSWORD in .env
 $ cp -n .env.example .env
 
+# create the e2e test settings, then use the same POSTGRES_PASSWORD, and any
+# other connection settings you changed in .env (but not POSTGRES_DB)
+$ cp -n .env-test.example .env-test
+
 # start PostgreSQL and wait until it is ready
 $ docker compose up -d --wait
 ```
@@ -45,7 +49,7 @@ Users are stored in PostgreSQL. TypeORM's `synchronize` updates the tables when 
 
 `GET /users` and `GET /users/:id` call PokéAPI to get Pokémon names. `POKEAPI_URL` sets its base URL and is required: the app does not start without it. If your `.env` does not have it, copy it from `.env.example`. The e2e tests use a local fake instead.
 
-The e2e tests need PostgreSQL running. They use a separate `testing_lab_test` database and clear only that one.
+The e2e tests need PostgreSQL running and read their settings from `.env-test`, not `.env`. They use a separate `testing_lab_test` database and clear only that one. They stop before connecting if `POSTGRES_DB` in `.env-test` has another name.
 
 ## Compile and run the project
 
