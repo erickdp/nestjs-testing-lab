@@ -382,6 +382,7 @@ describe('UserController (e2e)', () => {
 
   const stalls: [string, RequestListener][] = [
     ['no headers', () => {}],
+    // especifica q la respuesta está ok pero no generó todo el contenido, se queda a medias y por timeout cierra conexión
     ['stalled body', (_req, res) => void res.writeHead(200).write('{"name":')],
   ];
 
