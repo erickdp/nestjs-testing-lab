@@ -4,8 +4,15 @@ import { parseEnv } from 'node:util';
 import { defineConfig } from 'vitest/config';
 import { testDatabase } from './test/setup-database.js';
 
-const testEnv = parseEnv(
+const fileEnv = parseEnv(
   readFileSync(resolve(import.meta.dirname, '.env-test'), 'utf8'),
+);
+// Variables already set in the environment (e.g. by Docker Compose) win.
+const testEnv = Object.fromEntries(
+  Object.entries(fileEnv).map(([key, value]) => [
+    key,
+    process.env[key] ?? value,
+  ]),
 );
 // Check before any test connects, because synchronize changes tables.
 if (testEnv.POSTGRES_DB !== testDatabase) {
