@@ -1,152 +1,147 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NestJS Testing Lab
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## About the project
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+A small NestJS REST API for practising testing: unit tests, e2e tests against a real PostgreSQL database, and e2e tests that fake an external HTTP API. It manages users, and each user has a list of Pokémon whose names come from [PokéAPI](https://pokeapi.co).
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- User CRUD (create, list, find by id, replace, delete) stored in PostgreSQL.
+- Pokémon names resolved from PokéAPI when users are read.
+- Input validation with `class-validator`.
+- OpenAPI docs with Swagger UI.
+- Seed script with 5 sample users.
+- Unit tests and e2e tests run by Vitest, locally or in Docker.
 
-## Project setup
+## Prerequisites
+
+- [Docker](https://docs.docker.com/get-docker/)
+- [Docker Compose](https://docs.docker.com/compose/install/) v2 (`docker compose`)
+- Free ports on the host: `3001` (app) and `5432` (PostgreSQL). The ports can be changed in `.env` (`PORT`, `POSTGRES_PORT`).
+- To run without Docker: [Bun](https://bun.sh) 1.x.
+
+## Environment configuration
 
 ```bash
-$ bun install
+# app settings: set POSTGRES_PASSWORD
+cp -n .env.example .env
 
-# create your local settings, then set POSTGRES_PASSWORD in .env
-$ cp -n .env.example .env
-
-# create the e2e test settings, then use the same POSTGRES_PASSWORD, and any
-# other connection settings you changed in .env (but not POSTGRES_DB)
-$ cp -n .env-test.example .env-test
-
-# start PostgreSQL and wait until it is ready
-$ docker compose up -d --wait
+# test settings: use the same user and password as .env, keep POSTGRES_DB=testing_lab_test
+cp -n .env-test.example .env-test
 ```
 
-Users are stored in PostgreSQL. TypeORM's `synchronize` updates the tables when the app starts. It **can drop columns and their data**, so return to migrations before storing data worth keeping.
+| Variable            | Used for                                    | Example                     |
+| ------------------- | ------------------------------------------- | --------------------------- |
+| `PORT`              | App port (optional, default `3001`)         | `3001`                      |
+| `POSTGRES_HOST`     | Database host (Docker sets it to `postgres`) | `localhost`                 |
+| `POSTGRES_PORT`     | Database port                               | `5432`                      |
+| `POSTGRES_USER`     | Database user                               | `testing_lab`               |
+| `POSTGRES_PASSWORD` | Database password                           | `change-me`                 |
+| `POSTGRES_DB`       | Database name                               | `testing_lab`               |
+| `POKEAPI_URL`       | PokéAPI base URL, **required**              | `https://pokeapi.co/api/v2` |
 
-`bun run seed` **deletes all users** in the configured database, then creates 5 sample users. Passwords are stored and returned in plain text on purpose, so use made-up ones and keep this version local.
+The env files are never copied into the image (`.dockerignore` excludes them). Docker Compose passes their values as environment variables when the containers start.
 
-`docker compose down` keeps the data. `docker compose down -v` **deletes it permanently**.
+The e2e tests refuse to run if `POSTGRES_DB` in `.env-test` is not `testing_lab_test`, because they clear that database.
 
-`GET /users` and `GET /users/:id` call PokéAPI to get Pokémon names. `POKEAPI_URL` sets its base URL and is required: the app does not start without it. If your `.env` does not have it, copy it from `.env.example`. The e2e tests use a local fake instead.
+## How to run the app
 
-The e2e tests need PostgreSQL running and read their settings from `.env-test`, not `.env`. They use a separate `testing_lab_test` database and clear only that one. They stop before connecting if `POSTGRES_DB` in `.env-test` has another name.
-
-## Compile and run the project
+Give the scripts permission to execute (once):
 
 ```bash
-# development
-$ bun run start
-
-# watch mode
-$ bun run start:dev
-
-# production mode
-$ bun run start:prod
+chmod +x scripts/*.sh
 ```
 
-## Run tests
+Run the app (rebuilds the image and recreates the containers, then waits until they are healthy):
 
 ```bash
-# unit tests
-$ bun run test
-
-# e2e tests
-$ bun run test:e2e
-
-# test coverage
-$ bun run test:cov
+./scripts/run-app.sh
+# same as: docker compose up -d --build --force-recreate --wait
 ```
 
-## Deployment
+The app runs on http://localhost:3001 and Swagger UI on http://localhost:3001/api.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Run all tests (unit and e2e) in Docker, against a throwaway database that is removed afterwards:
 
 ```bash
-$ bun install -g @nestjs/mau
-$ mau deploy
+./scripts/run-tests.sh
+# same as: docker compose -f compose-test.yml up --build --force-recreate --abort-on-container-exit --exit-code-from tests
+#          docker compose -f compose-test.yml down -v
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+Other commands:
 
 ```bash
-$ npx @nestjs/observe link
+docker compose logs -f api        # follow app logs
+docker compose down               # stop, keep the data
+docker compose down -v            # stop and DELETE the data permanently
+docker compose exec api bun run seed   # DELETES all users, then creates 5 samples
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
+Without Docker (PostgreSQL still needed: `docker compose up -d --wait postgres`):
 
 ```bash
-$ bun install @nestjs/observe
+bun install
+bun run start:dev   # watch mode
+bun run test        # unit tests
+bun run test:e2e    # e2e tests
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+## Routes
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+| Method   | Path         | Description                                  |
+| -------- | ------------ | -------------------------------------------- |
+| `GET`    | `/`          | Sample hello route                           |
+| `POST`   | `/users`     | Create a user (`400` on invalid input)       |
+| `GET`    | `/users`     | List users with Pokémon names (`502` if PokéAPI fails) |
+| `GET`    | `/users/:id` | Find a user (`404`, `502`)                   |
+| `PUT`    | `/users/:id` | Replace a user (`400`, `404`)                |
+| `DELETE` | `/users/:id` | Delete a user, `204` (`404`)                 |
+| `GET`    | `/api`       | Swagger UI                                   |
+| `GET`    | `/api-json`  | OpenAPI document                             |
 
-## Resources
+User body:
 
-Check out a few resources that may come in handy when working with NestJS:
+```json
+{
+  "name": "Ash",
+  "email": "ash@example.com",
+  "password": "pikachu123",
+  "pokemons": [25, 1]
+}
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## Areas to improve
 
-## Support
+- Multi-stage Docker build: the image keeps dev dependencies and the source code.
+- Replace TypeORM `synchronize` with migrations before storing data worth keeping.
+- Cache PokéAPI responses; every read calls it once per Pokémon.
+- A dedicated health endpoint (`@nestjs/terminus`) instead of checking `/`.
+- Docker secrets or a secrets manager for production credentials.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Errors to be fixed
 
-## Stay in touch
+- `test/user.e2e-spec.ts:85`: TypeScript error TS2322 (`Test` is not assignable to `Awaitable<void>`). Tests pass, but `bun run lint` and `bun run build` do not catch it; only `bunx tsc --noEmit` does.
+- Passwords are stored and returned in plain text, on purpose for this lab. Never use real passwords.
+- `synchronize: true` can drop columns and their data when entities change.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Techs
 
-## License
+- [NestJS](https://nestjs.com) 12, TypeScript, ESM
+- [Bun](https://bun.sh) runtime and package manager
+- PostgreSQL 17 with [TypeORM](https://typeorm.io)
+- `class-validator` / `class-transformer`, `@nestjs/swagger`
+- [Vitest](https://vitest.dev), Supertest
+- Oxlint, Prettier
+- Docker (`oven/bun:1-alpine`), Docker Compose
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Decisions made
+
+- **Repository abstraction**: the service depends on an abstract `UserRepository`; the TypeORM implementation can be swapped (e.g. in-memory for tests).
+- **Pokémon as IDs**: users store Pokémon IDs (`integer[]`); names are resolved from PokéAPI on read, with no local Pokémon table.
+- **`POKEAPI_URL` is required**: the app does not start without it, so no environment calls the real API by accident.
+- **Separate test database**: e2e tests use `testing_lab_test` and check its name before connecting, so they never clear app data.
+- **Fake HTTP in e2e**: PokéAPI is replaced by a local fake, so tests are deterministic and work offline.
+- **Alpine base image**: the smallest of the official Bun images (530 MB vs 708 MB for the default).
+- **Config at runtime**: env files stay out of the image; Compose injects them, and environment variables override `.env-test` so the test container can point at its own database.
+- **Throwaway test database**: `compose-test.yml` keeps PostgreSQL data in `tmpfs` and removes everything after the run.
