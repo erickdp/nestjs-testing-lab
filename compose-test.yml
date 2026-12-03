@@ -1,0 +1,29 @@
+name: nestjs-testing-lab-test
+
+services:
+  postgres:
+    image: postgres:17
+    env_file: .env-test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  tests:
+    build: .
+    command: sh -c 'bun run test && bun run test:e2e'
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+    volumes:
+      - ./.env-test:/app/.env-test:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
