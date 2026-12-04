@@ -1,5 +1,7 @@
 # NestJS Testing Lab
 
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/erickdp/nestjs-testing-lab/tree/main.svg?style=svg&circle-token=CCIPRJ_LLc9Ti9AbnLEbrPg5YQt5y_fc80bc02c5da2090178d6a53671d37563c00374a)](https://dl.circleci.com/status-badge/redirect/gh/erickdp/nestjs-testing-lab/tree/main)
+
 ## About the project
 
 A small NestJS REST API for practising testing: unit tests, e2e tests against a real PostgreSQL database, and e2e tests that fake an external HTTP API. It manages users, and each user has a list of Pokémon whose names come from [PokéAPI](https://pokeapi.co).
