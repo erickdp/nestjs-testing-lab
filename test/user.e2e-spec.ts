@@ -42,7 +42,7 @@ describe('UserController (e2e)', () => {
     await app.init();
 
     const dataSource = app.get(DataSource);
-    if (dataSource.options.database !== testDatabase) {
+    if (dataSource.driver.database !== testDatabase) {
       throw new Error('Refusing to clear a database that is not for tests');
     }
     await dataSource.query('TRUNCATE users');

@@ -3,8 +3,8 @@ services:
     build: .
     env_file: .env
     environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
+      # Inside Docker the database host is the service name, not localhost
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     ports:
       - '127.0.0.1:${PORT:-3001}:${PORT:-3001}'
     healthcheck:

@@ -8,11 +8,7 @@ jobs:
       # Test client: read by vitest.config.e2e.ts
       - image: oven/bun:1
         environment:
-          POSTGRES_HOST: localhost
-          POSTGRES_PORT: 5432
-          POSTGRES_USER: testing_lab
-          POSTGRES_PASSWORD: ci-only-password
-          POSTGRES_DB: testing_lab_test
+          DATABASE_URL: postgresql://testing_lab:ci-only-password@localhost:5432/testing_lab_test
       # Throwaway database that lives only during the job; must match the client values
       - image: postgres:17
         environment:

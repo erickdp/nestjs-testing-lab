@@ -27,26 +27,26 @@ A small NestJS REST API for practising testing: unit tests, e2e tests against a 
 ## Environment configuration
 
 ```bash
-# app settings: set POSTGRES_PASSWORD
+# app settings: set POSTGRES_PASSWORD and the same password in DATABASE_URL
 cp -n .env.example .env
 
-# test settings: use the same user and password as .env, keep POSTGRES_DB=testing_lab_test
+# test settings: use the same user and password as .env, keep POSTGRES_DB=testing_lab_test and DATABASE_URL ending in /testing_lab_test
 cp -n .env-test.example .env-test
 ```
 
 | Variable            | Used for                                    | Example                     |
 | ------------------- | ------------------------------------------- | --------------------------- |
 | `PORT`              | App port (optional, default `3001`)         | `3001`                      |
-| `POSTGRES_HOST`     | Database host (Docker sets it to `postgres`) | `localhost`                 |
-| `POSTGRES_PORT`     | Database port                               | `5432`                      |
-| `POSTGRES_USER`     | Database user                               | `testing_lab`               |
-| `POSTGRES_PASSWORD` | Database password                           | `change-me`                 |
-| `POSTGRES_DB`       | Database name                               | `testing_lab`               |
+| `DATABASE_URL`      | App connection string (Docker sets the host to `postgres`) | `postgresql://testing_lab:change-me@localhost:5432/testing_lab` |
+| `POSTGRES_USER`     | User the postgres container creates         | `testing_lab`               |
+| `POSTGRES_PASSWORD` | Password the postgres container sets        | `change-me`                 |
+| `POSTGRES_DB`       | Database the postgres container creates     | `testing_lab`               |
+| `POSTGRES_PORT`     | Host port for PostgreSQL (optional, default `5432`) | `5432`              |
 | `POKEAPI_URL`       | PokéAPI base URL, **required**              | `https://pokeapi.co/api/v2` |
 
 The env files are never copied into the image (`.dockerignore` excludes them). Docker Compose passes their values as environment variables when the containers start.
 
-The e2e tests refuse to run if `POSTGRES_DB` in `.env-test` is not `testing_lab_test`, because they clear that database.
+The e2e tests refuse to run if `DATABASE_URL` in `.env-test` does not point to the `testing_lab_test` database, because they clear that database.
 
 ## How to run the app
 

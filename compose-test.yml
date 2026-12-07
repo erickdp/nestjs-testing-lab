@@ -20,8 +20,8 @@ services:
     build: .
     command: sh -c 'bun run test && bun run test:e2e'
     environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
+      # Inside Docker the database host is the service name, not localhost
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     volumes:
       - ./.env-test:/app/.env-test:ro
     depends_on:

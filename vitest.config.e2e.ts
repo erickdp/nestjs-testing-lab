@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 import { defineConfig } from 'vitest/config';
-import { testDatabase } from './test/setup-database.js';
+import { databaseName, testDatabase } from './test/setup-database.js';
 
 // CI sets the variables directly, so the file is optional.
 const envFile = resolve(import.meta.dirname, '.env-test');
@@ -13,12 +13,12 @@ const fileEnv = existsSync(envFile)
 const testEnv = {
   ...fileEnv,
   ...Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => key.startsWith('POSTGRES_')),
+    Object.entries(process.env).filter(([key]) => key === 'DATABASE_URL'),
   ),
 };
 // Check before any test connects, because synchronize changes tables.
-if (testEnv.POSTGRES_DB !== testDatabase) {
-  throw new Error(`POSTGRES_DB must be ${testDatabase}`);
+if (databaseName(testEnv.DATABASE_URL) !== testDatabase) {
+  throw new Error(`DATABASE_URL must point to the ${testDatabase} database`);
 }
 // The global setup runs outside the test workers, so it needs these too.
 Object.assign(process.env, testEnv);

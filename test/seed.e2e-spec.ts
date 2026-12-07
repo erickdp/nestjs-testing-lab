@@ -2,7 +2,7 @@ import { DataSource } from 'typeorm';
 import { databaseOptions } from './../src/database/database.options.js';
 import { sampleUsers, seedUsers } from './../src/database/seed-users.js';
 import { UserEntity } from './../src/user/user.entity.js';
-import { testDatabase } from './setup-database.js';
+import { databaseName, testDatabase } from './setup-database.js';
 
 describe('seedUsers (e2e)', () => {
   const existing = {
@@ -16,7 +16,7 @@ describe('seedUsers (e2e)', () => {
 
   beforeEach(async () => {
     // Check the name before connecting, because synchronize changes tables.
-    if (databaseOptions.database !== testDatabase) {
+    if (databaseName(databaseOptions.url) !== testDatabase) {
       throw new Error('Refusing to clear a database that is not for tests');
     }
     dataSource = await new DataSource(databaseOptions).initialize();
