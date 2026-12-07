@@ -2,48 +2,50 @@ version: 2.1
 orbs:
   coveralls: coveralls/coveralls@2.2.6
 
-jobs:
-  build-and-test:
-    docker:
-      # Test client: read by vitest.config.e2e.ts
-      - image: oven/bun:1
-        environment:
-          POSTGRES_HOST: localhost
-          POSTGRES_PORT: 5432
-          POSTGRES_USER: testing_lab
-          POSTGRES_PASSWORD: ci-only-password
-          POSTGRES_DB: testing_lab_test
-      # Throwaway database that lives only during the job; must match the client values
-      - image: postgres:17
-        environment:
-          POSTGRES_USER: testing_lab
-          POSTGRES_PASSWORD: ci-only-password
-          POSTGRES_DB: testing_lab_test
-    steps:
-      - checkout
-      - run:
-          name: Install dependencies
-          command: bun install --frozen-lockfile
-      - run:
-          name: Unit tests
-          command: bun run test
-      - run:
-          name: Wait for Postgres
-          command: |
-            for i in $(seq 30); do
-              bun -e "await Bun.connect({hostname:'localhost',port:5432,socket:{data(){}}}).then(s=>s.end())" 2>/dev/null && exit 0
-              sleep 1
-            done
-            exit 1
-      - run:
-          name: E2E tests
-          command: bun run test:e2e
-      - run:
-          name: Build app
-          command: bun run build
-      - persist_to_workspace:
-          root: ~/project
-          paths: .
+  jobs:
+    build-and-test:
+      docker:
+        # Test client: read by vitest.config.e2e.ts
+        - image: oven/bun:1
+          environment:
+            POSTGRES_HOST: localhost
+            POSTGRES_PORT: 5432
+            POSTGRES_USER: testing_lab
+            POSTGRES_PASSWORD: ci-only-password
+            POSTGRES_DB: testing_lab_test
+            COVERALLS_REPO_TOKEN: wZyNBGfX8OhAxm8GCe1aE6W7ZPlwuNqjH
+        # Throwaway database that lives only during the job; must match the client values
+        - image: postgres:17
+          environment:
+            POSTGRES_USER: testing_lab
+            POSTGRES_PASSWORD: ci-only-password
+            POSTGRES_DB: testing_lab_test
+      steps:
+        - checkout
+        - run:
+            name: Install dependencies
+            command: bun install --frozen-lockfile
+        - run:
+            name: Unit tests
+            command: bun run test
+        - run:
+            name: Wait for Postgres
+            command: |
+              for i in $(seq 30); do
+                bun -e "await Bun.connect({hostname:'localhost',port:5432,socket:{data(){}}}).then(s=>s.end())" 2>/dev/null && exit 0
+                sleep 1
+              done
+              exit 1
+        - run:
+            name: E2E tests
+            command: bun run test:e2e
+        - run:
+            name: Build app
+            command: bun run build
+        - persist_to_workspace:
+            root: ~/project
+            paths: .
+        - coveralls/upload
 
 workflows:
   ci:
