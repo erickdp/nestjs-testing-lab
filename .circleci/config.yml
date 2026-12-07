@@ -13,7 +13,6 @@ jobs:
           POSTGRES_USER: testing_lab
           POSTGRES_PASSWORD: ci-only-password
           POSTGRES_DB: testing_lab_test
-          COVERALLS_REPO_TOKEN: wZyNBGfX8OhAxm8GCe1aE6W7ZPlwuNqjH
       # Throwaway database that lives only during the job; must match the client values
       - image: postgres:17
         environment:
