@@ -6,7 +6,7 @@ A small NestJS REST API for practising testing: unit tests, e2e tests against a 
 
 ## App Running on
 
-- [![SWAGGER](https://infinite-falls-03295-a1481db143a6.herokuapp.com/api)]
+- [SWAGGER](https://infinite-falls-03295-a1481db143a6.herokuapp.com/api)
 
 ## Badges
 
@@ -98,6 +98,8 @@ bun run test:e2e    # e2e tests
 ```
 
 ## Routes
+
+- [Local Swagger](http://localhost:3001/api)
 
 | Method   | Path         | Description                                  |
 | -------- | ------------ | -------------------------------------------- |
